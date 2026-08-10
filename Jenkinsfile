@@ -7,6 +7,7 @@ pipeline {
     environment {
         IMAGE_NAME = "nurse-api"
         CONTAINER_NAME = "nurse-api-container"
+        SONARQUBE_SERVER = 'sonar'
     }
     stages {
         stage('Checkout') {
@@ -19,6 +20,13 @@ pipeline {
             steps {
                 // Compile and package the Spring Boot app
                 bat 'mvn clean package -DskipTests'
+            }
+        }
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv("sonar") {
+                    bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar'
+                }
             }
         }
         stage('Build Docker Image') {
@@ -44,6 +52,7 @@ pipeline {
                 bat 'docker run -d -p 8500:8500 --name %CONTAINER_NAME% %IMAGE_NAME%'
             }
         }
+        
     }
     post {
         success {
